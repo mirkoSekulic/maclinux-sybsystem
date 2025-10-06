@@ -1,0 +1,24 @@
+services:
+  linux-subsystem:
+    container_name: ubuntu-noble
+    restart: always
+    build:
+      context: .
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    tty: true 
+    #    privileged: true
+    volumes:
+      - './mnt/local:/mnt/local'
+      - './mnt/.bash_aliases:/root/.bash_aliases'
+      - './mnt/.bashrc:/root/.bashrc'
+      - '/${HOME}/Documents:/${HOME}/Documents'
+      - kube-config:/root/.kube
+      - apps-config:/root/.config
+      - '/var/run/docker.sock:/var/run/docker.sock:ro'
+      - ssh-config:/root/.ssh
+
+volumes:
+  kube-config:
+  ssh-config:
+  apps-config:

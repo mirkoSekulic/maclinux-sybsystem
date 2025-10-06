@@ -1,0 +1,4 @@
+# Personal bash aliases with secrets
+mnt/local/.bash_aliases_ignored
+mnt/local/.bash_history
+mnt/local/.gitconfig
