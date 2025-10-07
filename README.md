@@ -9,7 +9,7 @@ An alias needs to be set to easily exec into the container.
 Add the following alias to your `.bashrc` or `.zshrc` file:
 
 ```shell
-alias linux='docker ps | grep linux-subsystem | grep ubuntu | awk -v dir="$(pwd)" '\''{print $1, dir}'\'' | xargs sh -c '\''docker exec -it -w "$2" "$1" bash < /dev/tty'\'' docker'
+alias linux='docker exec -it -w "$(pwd)" ubuntu-noble bash'
 ```
 
 The Documents folder is mounted inside the container. Just open a terminal and type `linux` and you'll be in the same directory inside the container!
