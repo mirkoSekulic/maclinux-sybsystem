@@ -40,7 +40,7 @@ The following configurations are stored in Docker volumes and persist across con
 
 - **`.kube`** - Kubernetes configuration (kubectl contexts, credentials)
 - **`.ssh`** - SSH keys and SSH configuration
-- **`.config`** - Application configurations (Azure CLI, etc.)
+- **`.config`** - Application configurations (nvim, etc.)
 
 ### Docker-out-of-Docker
 
