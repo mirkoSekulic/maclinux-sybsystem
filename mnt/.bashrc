@@ -19,8 +19,8 @@ HISTSIZE=10000
 HISTFILESIZE=20000
 
 # setup .net env variables
-DOTNET_ROOT=$HOME/.dotnet
-PATH=$PATH:$DOTNET_ROOT:$DOTNET_ROOT/tools
+export DOTNET_ROOT=/usr/local/share/dotnet
+PATH=$PATH:$DOTNET_ROOT
 
 # setup go env variables
 export GOROOT=/usr/local/go
@@ -113,3 +113,4 @@ fi
 #if [ -f /etc/bash_completion ] && ! shopt -oq posix; then
 #    . /etc/bash_completion
 #fi
+export PATH="$HOME/.local/bin:$PATH"

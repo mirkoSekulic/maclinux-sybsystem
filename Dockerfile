@@ -17,11 +17,11 @@ RUN apt update && apt install -y software-properties-common \
 RUN wget https://dot.net/v1/dotnet-install.sh -O dotnet-install.sh
 RUN apt install -y libc6 libgcc1 libgcc-s1 libgssapi-krb5-2 libicu74 liblttng-ust1 libssl3t64 libstdc++6 libunwind8 zlib1g
 RUN chmod +x ./dotnet-install.sh
-RUN ./dotnet-install.sh --channel 8.0
-RUN ./dotnet-install.sh --channel 9.0
-ENV DOTNET_ROOT=$HOME/.dotnet
-ENV PATH=$PATH:$DOTNET_ROOT:$DOTNET_ROOT/tools
-RUN dotnet tool install --global dotnet-ef
+RUN ./dotnet-install.sh --channel 8.0 --install-dir /usr/local/share/dotnet
+RUN ./dotnet-install.sh --channel 9.0 --install-dir /usr/local/share/dotnet
+ENV DOTNET_ROOT=/usr/local/share/dotnet
+ENV PATH=$PATH:$DOTNET_ROOT
+RUN dotnet tool install --tool-path /usr/local/bin dotnet-ef
 
 # Install azure cli
 RUN apt update && apt install -y ca-certificates \
@@ -58,6 +58,11 @@ RUN curl -fsSL https://get.docker.com -o get-docker.sh && sh get-docker.sh --ver
 # Install nodejs. This is needed for github copilot
 RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - &&\
     apt-get install -y nodejs
+
+# Install coding agents system-wide so the ubuntu-home volume cannot hide them.
+RUN npm install --global @openai/codex @anthropic-ai/claude-code && \
+    codex --version && \
+    claude --version
 
 # Install Go
 RUN curl -fsSL https://go.dev/dl/go1.25.1.linux-arm64.tar.gz -o go.tar.gz && \
@@ -106,9 +111,26 @@ RUN curl -s https://api.github.com/repos/neovim/neovim/releases/latest | \
     rm -rf ../neovim'
 WORKDIR /
 
+# Create a regular development user with passwordless sudo access. Ubuntu Noble
+# images commonly include this user already, so support both image variants.
+RUN apt-get update && apt-get install -y sudo && \
+    if id ubuntu >/dev/null 2>&1; then \
+        usermod -aG sudo ubuntu; \
+    else \
+        useradd --create-home --shell /bin/bash ubuntu && \
+        usermod -aG sudo ubuntu; \
+    fi && \
+    echo 'ubuntu ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/ubuntu && \
+    chmod 0440 /etc/sudoers.d/ubuntu
+
+# Run the development environment as the regular user.
+USER ubuntu
+ENV HOME=/home/ubuntu
+ENV PATH=/home/ubuntu/.local/bin:$PATH
+WORKDIR /home/ubuntu
+
 
 # Copy and set entrypoint script
-COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+COPY --chmod=0755 entrypoint.sh /entrypoint.sh
 
 ENTRYPOINT ["/entrypoint.sh"]

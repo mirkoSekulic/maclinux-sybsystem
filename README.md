@@ -41,6 +41,7 @@ The following configurations are stored in Docker volumes and persist across con
 - **`.kube`** - Kubernetes configuration (kubectl contexts, credentials)
 - **`.ssh`** - SSH keys and SSH configuration
 - **`.config`** - Application configurations (nvim, etc.)
+- **`ubuntu-home`** - The complete `/home/ubuntu`, including Codex and Claude Code authentication, configuration, and sessions
 
 ### Docker-out-of-Docker
 

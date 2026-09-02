@@ -2,3 +2,5 @@
 mnt/local/.bash_aliases_ignored
 mnt/local/.bash_history
 mnt/local/.gitconfig
+mnt/local/.codex/
+mnt/local/.claude/

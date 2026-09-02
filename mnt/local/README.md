@@ -4,13 +4,12 @@ This directory contains local configuration files that are gitignored.
 
 ## .bash_aliases_ignored (gitignored)
 
-Create this file if you want to add personal bash aliases that should not be committed to git. This file will be automatically symlinked to `/root/.bash_aliases_ignored` inside the container.
+This file is created automatically and symlinked to
+`/home/ubuntu/.bash_aliases_ignored` inside the container. Add personal Bash
+aliases here when they should not be committed to Git.
 
 Example:
 ```bash
-# Create the file
-touch mnt/local/.bash_aliases_ignored
-
 # Add your personal aliases
 echo "alias myalias='echo hello'" >> mnt/local/.bash_aliases_ignored
 ```

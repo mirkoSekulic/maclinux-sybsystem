@@ -6,19 +6,24 @@ services:
       context: .
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    tty: true 
+    # Docker Desktop exposes the mounted socket with group ID 0.
+    group_add:
+      - "0"
+    tty: true
     #    privileged: true
     volumes:
       - './mnt/local:/mnt/local'
-      - './mnt/.bash_aliases:/root/.bash_aliases'
-      - './mnt/.bashrc:/root/.bashrc'
+      - './mnt/.bash_aliases:/home/ubuntu/.bash_aliases'
+      - './mnt/.bashrc:/home/ubuntu/.bashrc'
       - '/${HOME}/Documents:/${HOME}/Documents'
-      - kube-config:/root/.kube
-      - apps-config:/root/.config
+      - kube-config:/home/ubuntu/.kube
+      - apps-config:/home/ubuntu/.config
       - '/var/run/docker.sock:/var/run/docker.sock:ro'
-      - ssh-config:/root/.ssh
+      - ssh-config:/home/ubuntu/.ssh
+      - ubuntu-home:/home/ubuntu
 
 volumes:
   kube-config:
   ssh-config:
   apps-config:
+  ubuntu-home:
