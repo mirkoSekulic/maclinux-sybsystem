@@ -1,18 +1,42 @@
-## What is maclinux-subsystem?
+# maclinux-subsystem for macOS and Linux
 
-Inspired by WSL, I created a Linux subsystem that works on macOS. While macOS already has bash and other Unix tools, I built this to solve compatibility issues with multiple tools on ARM architecture.
-Since I develop inside containers, this provides an easy way to exec into a container without typing multiple commands.
+Run an Ubuntu Noble development shell in Docker on **macOS or Linux**, including Ubuntu. The same setup supports **AMD64 (Intel and AMD)** and **ARM64 (including Apple silicon)**. Development tools stay in the container, and your projects stay on the host under `~/Documents`.
 
-An alias needs to be set to easily exec into the container.
+## Start on macOS or Linux
 
-## Alias Instructions
-Add the following alias to your `.bashrc` or `.zshrc` file:
+Use Docker Engine with the Compose plugin on Ubuntu or Docker Desktop on macOS. On Ubuntu, the launcher expects a local Docker socket at `/var/run/docker.sock` that your regular user can access. Run these commands from the repository as that user.
 
-```shell
-alias linux='docker exec -it -w "$(pwd)" ubuntu-noble bash'
+```sh
+docker info
+docker compose version
+./start.sh
 ```
 
-The Documents folder is mounted inside the container. Just open a terminal and type `linux` and you'll be in the same directory inside the container!
+On Linux, the launcher matches the container user's UID and primary GID to yours for writable project files and adds the Docker socket's group. On macOS it keeps the Docker Desktop defaults.
+
+Docker selects the CPU architecture automatically. The build runs Go, kubectl, kubelogin and k9s to verify the binaries.
+
+| Host CPU | Container platform |
+| --- | --- |
+| Intel or AMD 64-bit (x86_64), including Intel Macs | `linux/amd64` |
+| Apple silicon or ARM64 Linux (aarch64) | `linux/arm64` |
+
+## Open a shell
+
+Replace any existing `linux` alias with this function in your host's `~/.bashrc` or `~/.zshrc` and open a new terminal.
+
+```sh
+linux() {
+    case "$PWD" in
+        "$HOME/Documents"|"$HOME/Documents/"*) docker exec -it -w "$PWD" ubuntu-noble bash ;;
+        *) docker exec -it ubuntu-noble bash ;;
+    esac
+}
+```
+
+Run `linux` from a project under `~/Documents` to open the same directory in the container. Elsewhere it opens `/home/ubuntu`. Type `exit` to leave the shell. The container keeps running.
+
+For additional system packages, add a Dockerfile instruction such as `RUN apt-get update && apt-get install -y htop` before `USER ubuntu`, then rerun `./start.sh`. Packages installed interactively survive restarts but disappear when the container is replaced.
 
 ## Installed Tools
 
@@ -45,4 +69,4 @@ The following configurations are stored in Docker volumes and persist across con
 
 ### Docker-out-of-Docker
 
-The host's Docker socket (`/var/run/docker.sock`) is mounted into the container in read-only mode. This allows you to use Docker CLI inside the container to control the host's Docker daemon. Any containers you create from inside will run on the host, not inside this container.
+The host's Docker socket (`/var/run/docker.sock`) is mounted into the container with `:ro`. This still grants full control of the host Docker daemon. Only run trusted code in this environment. This allows you to use Docker CLI inside the container to control the host's Docker daemon. Any containers you create from inside will run on the host, not inside this container.

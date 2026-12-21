@@ -4,18 +4,20 @@ services:
     restart: always
     build:
       context: .
+      args:
+        HOST_UID: "${HOST_UID:-1000}"
+        HOST_GID: "${HOST_GID:-1000}"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     # Docker Desktop exposes the mounted socket with group ID 0.
     group_add:
-      - "0"
+      - "${DOCKER_GID:-0}"
     tty: true
-    #    privileged: true
     volumes:
       - './mnt/local:/mnt/local'
       - './mnt/.bash_aliases:/home/ubuntu/.bash_aliases'
       - './mnt/.bashrc:/home/ubuntu/.bashrc'
-      - '/${HOME}/Documents:/${HOME}/Documents'
+      - '${HOME}/Documents:${HOME}/Documents'
       - kube-config:/home/ubuntu/.kube
       - apps-config:/home/ubuntu/.config
       - '/var/run/docker.sock:/var/run/docker.sock:ro'
